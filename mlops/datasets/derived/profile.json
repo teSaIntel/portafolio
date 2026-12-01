@@ -1,0 +1,1 @@
+{"absent_from_source":0,"board_seen_sig":25,"by_cycle":{"cycle-A":80,"cycle-B":220,"cycle-C":260,"cycle-D":240},"changed_runs":8,"curated_conflicts":0,"domain_missing":0,"eval":170,"fail":[],"fail_runs":581,"labelled":547,"new_runs":240,"pass":true,"runs":800,"train":307,"warn":["7 board runs link a bug that cannot be checked yet (pending, not in eval)"],"with_logs":712}

@@ -1,0 +1,49 @@
+# Debugger MLOps stack, grouped by function:
+#   tracking   - always on: PostgreSQL (MLflow backend + an experiment database) + MLflow server
+#   tools      - on demand: DVC, Hydra, Drain3, Evidently, the evaluation / gate / backfill package
+#   monitoring - later: Prometheus, Pushgateway, Alertmanager, Grafana, an XPU exporter
+# The trainer is the existing XPU image launched by run.sh, joined to the debugger-obs network.
+# Ports: every one is published on 127.0.0.1 only, inside the reserved 19100-19119 block (see README.md).
+name: debugger-obs
+services:
+  tracking:
+    build:
+      context: .
+      dockerfile: Dockerfile.tracking
+      args: { http_proxy: "${http_proxy:-}", https_proxy: "${https_proxy:-}" }
+    image: debugger-tracking:pg16-mlflow3.18.0
+    environment:
+      POSTGRES_USER: mlflow
+      POSTGRES_DB: mlflow
+      POSTGRES_PASSWORD: ${TRACKING_DB_PASSWORD:?set in .env}
+      EXTRA_DBS: debugger_exp
+    volumes:
+      - ${OBS_DATA:-./data}/pg:/var/lib/postgresql/data
+      - ${OBS_DATA:-./data}/artifacts:/artifacts
+    ports:
+      - "127.0.0.1:19101:5000"     # MLflow UI and API
+      - "127.0.0.1:19100:5432"     # PostgreSQL
+    healthcheck:
+      test: ["CMD", "/opt/mlflow/bin/python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 15s
+      start_period: 60s
+      retries: 10
+    restart: unless-stopped
+    networks: [obs]
+  tools:
+    build:
+      context: ../..
+      dockerfile: deploy/obs/Dockerfile.tools
+    image: debugger-tools:1
+    profiles: [tools]
+    working_dir: /work
+    environment:
+      MLFLOW_TRACKING_URI: http://tracking:5000     # reached by name inside the network; no host port needed
+      NO_PROXY: tracking
+      no_proxy: tracking
+    volumes:
+      - ../..:/work
+    networks: [obs]
+networks:
+  obs:
+    name: debugger-obs

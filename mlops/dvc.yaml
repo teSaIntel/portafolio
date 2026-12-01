@@ -1,0 +1,31 @@
+# Data pipeline. Input datasets/raw is frozen by pipeline/ingest.sh (dvc add); every stage below is cached by DVC.
+stages:
+  manifest:
+    cmd: python pipeline/manifest.py
+    deps: [datasets/raw, pipeline/manifest.py, pipeline/common.py]
+    outs: [datasets/derived/manifest.parquet]
+    metrics: [{datasets/derived/manifest.json: {cache: false}}]
+  split:
+    cmd: python pipeline/split.py
+    deps: [datasets/derived/manifest.parquet, pipeline/split.py, pipeline/common.py, exclusions.yaml]
+    params: [split]
+    outs: [datasets/derived/splits.parquet, datasets/derived/boards]
+    metrics: [{datasets/derived/split_summary.json: {cache: false}}]
+  profile:
+    cmd: python pipeline/profile.py
+    deps: [datasets/raw, datasets/derived/manifest.parquet, datasets/derived/splits.parquet, pipeline/profile.py, exclusions.yaml]
+    params: [gate]
+    outs: [{datasets/derived/CHANGELOG.md: {cache: false}}]
+    metrics: [{datasets/derived/profile.json: {cache: false}}]
+  drain3:
+    cmd: python pipeline/drain3_stage.py
+    deps: [datasets/raw/logs, datasets/derived/splits.parquet, pipeline/drain3_stage.py, pipeline/common.py]
+    params: [drain3]
+    outs: [datasets/derived/drain3]
+    metrics: [{datasets/derived/drain3.json: {cache: false}}]
+  sft2_data:
+    cmd: python pipeline/sft2_data.py
+    deps: [datasets/sources, datasets/derived/splits.parquet, pipeline/sft2_data.py, pipeline/common.py]
+    params: [sft2]
+    outs: [datasets/derived/sft2]
+    metrics: [{datasets/derived/sft2.json: {cache: false}}]

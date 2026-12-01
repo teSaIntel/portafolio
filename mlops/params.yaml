@@ -1,0 +1,25 @@
+pipeline_rev: 2                    # bump when processing changes on the same raw data (version suffix -p<rev>)
+split:
+  board_name: board-d              # held-out board built from the newest cycle
+  board_cycles: [cycle-D]
+  bug_rejected_states: [rejected]
+  eval_splits: [val, test, board-d]
+  board_train_frac: 0.5            # labelled new-cycle runs are split by bug: half of the bug groups per domain go to train
+  board_train_seed: 482
+gate:
+  never_train_cycles: [cycle-A]
+  max_board_seen_sig: 0.5          # warn when more than half of a board shares a bug with train
+  min_labelled_per_domain: 8       # warn below this many labelled runs in a domain
+drain3:                            # sim_th and depth chosen on held-out train runs
+  sim_th: 0.5
+  depth: 4
+  max_children: 100
+sft2:                              # single-turn writer rows built from datasets/sources
+  teacher_srcs: [teacher-a, teacher-b]
+  teacher_min_grounding: 0.5       # share of the teacher's evidence lines present in the prompt
+  max_per_run: 2                   # per run and prompt kind
+  dev_frac: 0.1                    # bug-grouped dev holdout for the validation loss per epoch
+  dev_seed: 7
+  dev_min_domain_runs: 12          # weak domains keep all their runs in train
+  upsample_to: 40                  # train rows per domain reached by repetition
+  max_repeat: 4                    # at most this many copies of a row

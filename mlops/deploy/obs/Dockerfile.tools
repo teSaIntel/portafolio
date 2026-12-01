@@ -1,0 +1,12 @@
+FROM python:3.12-slim
+RUN pip install --no-cache-dir -r /dev/stdin <<'EOF'
+dvc==3.67.1
+mlflow-skinny==3.18.0
+pandas<3
+pyarrow
+pyyaml
+drain3==0.9.11
+jsonpickle
+cachetools>=5,<8
+evidently
+EOF

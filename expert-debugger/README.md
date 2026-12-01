@@ -35,6 +35,7 @@ and it immediately sharpens the agent's verdicts.
 | [03-knowledge-layer](03-knowledge-layer) | Knowledge base and bug graph |
 | [04-bug-matcher](04-bug-matcher) | Fine-tuned bug matcher |
 | [05-rca-writer](05-rca-writer) | Root-cause writer (SFT + DPO) |
+| [../mlops](../mlops/README.md) | MLOps: architecture, data flow, tracking, promotion and monitoring |
 
 The code in those folders is a **curated version**: it keeps the overall architecture and the technical approach, and strips implementation specifics
 that touch sensitive enterprise data. The notebooks run on **synthetic data**, so the code paths match the real ones without exposing real data.

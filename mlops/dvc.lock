@@ -1,0 +1,193 @@
+schema: '2.0'
+stages:
+  manifest:
+    cmd: python pipeline/manifest.py
+    deps:
+    - path: datasets/raw
+      hash: md5
+      md5: 5aa1a0afad6af2a564d48136206e9e95.dir
+      size: 770652
+      nfiles: 719
+    - path: pipeline/common.py
+      hash: md5
+      md5: 02d3147da0335bf568ded927a8d33aa3
+      size: 1280
+    - path: pipeline/manifest.py
+      hash: md5
+      md5: be4883db696aad4e912e8f946f56e025
+      size: 2799
+    outs:
+    - path: datasets/derived/manifest.json
+      hash: md5
+      md5: 50015bad05b619055bb42af21a06cf84
+      size: 867
+    - path: datasets/derived/manifest.parquet
+      hash: md5
+      md5: 917a82abc7bca5571cff48fcfbe84c40
+      size: 21046
+  split:
+    cmd: python pipeline/split.py
+    deps:
+    - path: datasets/derived/manifest.parquet
+      hash: md5
+      md5: 917a82abc7bca5571cff48fcfbe84c40
+      size: 21046
+    - path: exclusions.yaml
+      hash: md5
+      md5: 6603aa4d7195da574d27ad8f0fc24d2c
+      size: 269
+    - path: pipeline/common.py
+      hash: md5
+      md5: 02d3147da0335bf568ded927a8d33aa3
+      size: 1280
+    - path: pipeline/split.py
+      hash: md5
+      md5: a2fea8696d8bffd751050e405854be62
+      size: 4289
+    params:
+      params.yaml:
+        split:
+          board_name: board-d
+          board_cycles:
+          - cycle-D
+          bug_rejected_states:
+          - rejected
+          eval_splits:
+          - val
+          - test
+          - board-d
+          board_train_frac: 0.5
+          board_train_seed: 482
+    outs:
+    - path: datasets/derived/boards
+      hash: md5
+      md5: 5520f0b09017adbe8bfebdeea2543a1b.dir
+      size: 6975
+      nfiles: 1
+    - path: datasets/derived/split_summary.json
+      hash: md5
+      md5: 31c1220fc649a538bd6c5f49847f6b3e
+      size: 345
+    - path: datasets/derived/splits.parquet
+      hash: md5
+      md5: 8a3593796a978058103842eb193798e2
+      size: 12703
+  profile:
+    cmd: python pipeline/profile.py
+    deps:
+    - path: datasets/derived/manifest.parquet
+      hash: md5
+      md5: 917a82abc7bca5571cff48fcfbe84c40
+      size: 21046
+    - path: datasets/derived/splits.parquet
+      hash: md5
+      md5: 8a3593796a978058103842eb193798e2
+      size: 12703
+    - path: datasets/raw
+      hash: md5
+      md5: 5aa1a0afad6af2a564d48136206e9e95.dir
+      size: 770652
+      nfiles: 719
+    - path: exclusions.yaml
+      hash: md5
+      md5: 6603aa4d7195da574d27ad8f0fc24d2c
+      size: 269
+    - path: pipeline/profile.py
+      hash: md5
+      md5: 7e37906bc4f0a28ce4e1ce6343be5a45
+      size: 3886
+    params:
+      params.yaml:
+        gate:
+          never_train_cycles:
+          - cycle-A
+          max_board_seen_sig: 0.5
+          min_labelled_per_domain: 8
+    outs:
+    - path: datasets/derived/CHANGELOG.md
+      hash: md5
+      md5: aa74cb360dd72f48cbf30372079f21af
+      size: 1091
+    - path: datasets/derived/profile.json
+      hash: md5
+      md5: d8f88849a156f9af6fd5229b841602a4
+      size: 373
+  drain3:
+    cmd: python pipeline/drain3_stage.py
+    deps:
+    - path: datasets/derived/splits.parquet
+      hash: md5
+      md5: 8a3593796a978058103842eb193798e2
+      size: 12703
+    - path: datasets/raw/logs
+      hash: md5
+      md5: f6085dff1788442982ef81fabe76bc1f.dir
+      size: 395536
+      nfiles: 712
+    - path: pipeline/common.py
+      hash: md5
+      md5: 02d3147da0335bf568ded927a8d33aa3
+      size: 1280
+    - path: pipeline/drain3_stage.py
+      hash: md5
+      md5: b3b395a4a03dc538739f331547c3e923
+      size: 4867
+    params:
+      params.yaml:
+        drain3:
+          sim_th: 0.5
+          depth: 4
+          max_children: 100
+    outs:
+    - path: datasets/derived/drain3
+      hash: md5
+      md5: c482fa984463dce0781596d91c1c40f6.dir
+      size: 46221
+      nfiles: 3
+    - path: datasets/derived/drain3.json
+      hash: md5
+      md5: 524edc38616d605a5dbdfea4f476dcea
+      size: 2683
+  sft2_data:
+    cmd: python pipeline/sft2_data.py
+    deps:
+    - path: datasets/derived/splits.parquet
+      hash: md5
+      md5: 8a3593796a978058103842eb193798e2
+      size: 12703
+    - path: datasets/sources
+      hash: md5
+      md5: bb87fbadbacd3b581d7c977b226a1970.dir
+      size: 153285
+      nfiles: 1
+    - path: pipeline/common.py
+      hash: md5
+      md5: 02d3147da0335bf568ded927a8d33aa3
+      size: 1280
+    - path: pipeline/sft2_data.py
+      hash: md5
+      md5: 3eab4684f322a6a114f821c084c37a4c
+      size: 6089
+    params:
+      params.yaml:
+        sft2:
+          teacher_srcs:
+          - teacher-a
+          - teacher-b
+          teacher_min_grounding: 0.5
+          max_per_run: 2
+          dev_frac: 0.1
+          dev_seed: 7
+          dev_min_domain_runs: 12
+          upsample_to: 40
+          max_repeat: 4
+    outs:
+    - path: datasets/derived/sft2
+      hash: md5
+      md5: 82b961ffb27efd7984de5ecfd0326015.dir
+      size: 131813
+      nfiles: 1
+    - path: datasets/derived/sft2.json
+      hash: md5
+      md5: e8847c17cbb1014aed49850e34eabb8f
+      size: 549

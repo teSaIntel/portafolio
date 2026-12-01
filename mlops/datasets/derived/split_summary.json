@@ -1,0 +1,1 @@
+{"boards_seen_sig":{"board-d":25},"by_split":{"board-d":61,"board-d-pending":7,"board-d-unlabelled":34,"test":41,"train":349,"unlabelled":219,"val":89},"eval":170,"eval_by_split":{"board-d":61,"test":34,"val":75},"excluded":80,"excluded_by_reason":{"legacy cycle with a different test content, kept in the record but never used":80},"train":307}

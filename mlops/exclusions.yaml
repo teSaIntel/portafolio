@@ -1,0 +1,5 @@
+# Runs that must not train or be evaluated on. `match` compares columns of the manifest; train / eval say what stays allowed.
+- match: {cycle: cycle-A}
+  reason: legacy cycle with a different test content, kept in the record but never used
+  train: false
+  eval: false

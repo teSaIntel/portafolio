@@ -1,0 +1,5 @@
+[core]
+    remote = store
+    autostage = false
+['remote "store"']
+    url = ../.dvc-store
